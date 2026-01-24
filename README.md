@@ -5,17 +5,21 @@
 # IPFormer: Visual 3D Panoptic Scene Completion with Context-Adaptive Instance Proposals
 
 
-[Markus Gross](https://markus-42.github.io/)<sup>1,2,<a href="mailto:markus.gross@tum.de?subject=IPFormer" style="color: #4799e0; text-decoration: underline;">📧</a></sup>,&nbsp;
+[Markus Gross](https://markus-42.github.io/)<sup>1,2,3,<a href="mailto:markus.gross@tum.de?subject=IPFormer" style="color: #4799e0; text-decoration: underline;">📧</a></sup>,&nbsp;
 [Aya Fahmy](https://www.linkedin.com/in/aya-fahmy-7373441bb/)<sup>1</sup>,&nbsp;
 [Danit Niwattananan](https://www.linkedin.com/in/danit-niwattananan-50b4321a6/)<sup>2</sup>,&nbsp;
-[Dominik Muhle](https://dominikmuhle.github.io/)<sup>2</sup>,&nbsp;
-[Rui Song](https://rruisong.github.io/)<sup>1,2</sup>,&nbsp;
-[Daniel Cremers](https://cvg.cit.tum.de/members/cremers/) <sup>2</sup>,&nbsp;
+[Dominik Muhle](https://dominikmuhle.github.io/)<sup>2,3</sup>,&nbsp;
+[Rui Song](https://rruisong.github.io/)<sup>4</sup>,&nbsp;
+[Daniel Cremers](https://cvg.cit.tum.de/members/cremers/) <sup>2,3</sup>,&nbsp;
 [Henri Meeß](https://scholar.google.com/citations?user=7Qdm9jUAAAAJ&hl=en)<sup>1</sup>
 
-<sup>1</sup> [Fraunhofer IVI](https://www.ivi.fraunhofer.de/en/research-fields/advanced-air-mobility/autonomous-flying.html),&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+<sup>1</sup> [Fraunhofer IVI](https://www.ivi.fraunhofer.de/en/research-fields/advanced-air-mobility/autonomous-flying.html)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 <sup>2</sup>
-[TU Munich](https://www.cit.tum.de/en/cit/home/)
+[TU Munich](https://cvg.cit.tum.de/)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+<sup>3</sup>
+[MCML](https://mcml.ai/research/groups/cremers/)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+<sup>4</sup>
+[UCLA](https://mobility-lab.seas.ucla.edu/)
 
 <i><span style="color: magenta;">Neural Information Processing Systems (NeurIPS) 2025</span></i>
 
