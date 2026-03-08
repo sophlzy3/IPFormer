@@ -179,8 +179,6 @@ setup(
     description='3D Deformable Attention',
     packages=find_packages(),
     author='Hongyang Li',
-    setup_requires=['pytest-runner'],
-    tests_require=['pytest'],
     install_requires=install_requires,
     ext_modules=get_extensions(),
     cmdclass=cmd_class,

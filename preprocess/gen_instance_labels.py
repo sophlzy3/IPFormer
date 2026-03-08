@@ -1,13 +1,20 @@
 import numpy as np
 from tqdm import tqdm
 import os
+import sys
 import glob
-import pasco.data.semantic_kitti.io_data as SemanticKittiIO
+
+# Use the local io_data module instead of pasco
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'tools'))
+import io_data as SemanticKittiIO
+
 from torch.utils.data.dataloader import DataLoader
 from torch.utils.data import Dataset    
 import click    
 import pickle
-from pasco.data.semantic_kitti.params import thing_ids
+
+# thing class IDs (car, bicycle, bus, motorcycle, truck, other-vehicle, person, bicyclist)
+thing_ids = [1, 2, 3, 4, 5, 6, 7, 8]
 
 
 class DummyDataset(Dataset):
@@ -25,7 +32,7 @@ class DummyDataset(Dataset):
         self.scans = []
         for sequence in sequences:
             os.path.join(kitti_preprocess_root, "instance_labels", sequence)
-            sequence_path = os.path.join(kitti_root, "dataset", "sequences", sequence)
+            sequence_path = os.path.join(kitti_root, "sequences", sequence)
             label_paths = sorted(
                 glob.glob(os.path.join(sequence_path, "voxels", "*.label"))
             )
@@ -133,7 +140,7 @@ class DummyDataset(Dataset):
 
 
 @click.command()
-@click.option('--kitti_config', default="/gpfswork/rech/kvd/uyl37fq/code/uncertainty/uncertainty/data/semantic_kitti/semantic-kitti.yaml")
+@click.option('--kitti_config', default=os.path.join(os.path.dirname(__file__), '..', 'tools', 'semantic-kitti.yaml'))
 @click.option('--kitti_root', default="/gpfsdswork/dataset/SemanticKITTI", help='Semantic kitti root')
 @click.option('--kitti_preprocess_root', default="/lustre/fsn1/projects/rech/kvd/uyl37fq/monoscene_preprocess/kitti", help='Semantic kitti root')
 @click.option('--n_process', default=10, help='number of parallel processes')

@@ -10,7 +10,7 @@ exeFunc(){
     cd ..
 }
 
-data_path='data/semantickitti'
+data_path='/scratch/szylzz/datasets/semantickitti'
 for i in {00..02}
 do
     exeFunc 388.1823 $i $data_path

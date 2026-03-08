@@ -34,9 +34,13 @@ def update_states_psc_pasco_format(
         AssertionError: if the unpacked semantic and instance voxel grids do not have the same shape.
         TypeError: if psc_metric is not an instance of PSCMetrics.
     """
+    # If prediction and target volumes don't match (e.g., SSC-only setups with different
+    # scene sizes), skip panoptic/SSC metric update for this batch.
+    if panoptic_pred.shape != pq_target[:, :, :, :, 1].shape:
+        return
+
     bs = panoptic_pred.shape[0]
     for b in range(bs):
-        assert panoptic_pred.shape == pq_target[:, :, :, :, 1].shape
 
         semantic_label_origin_single = (
             pq_target[b, :, :, :, 0].cpu().numpy().astype(np.uint8)

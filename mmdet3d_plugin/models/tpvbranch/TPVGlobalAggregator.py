@@ -127,6 +127,7 @@ class TPVGlobalAggregator(BaseModule):
         yz: [b, c, h, w, z] -> [b, c, w, z]
         zx: [b, c, h, w, z] -> [b, c, h, z]
         """
+        _, _, H, W, Z = x.shape
         x_3view = self.tpv_pooler(x)
 
         x_3view = self.global_encoder_backbone(x_3view)
@@ -137,10 +138,9 @@ class TPVGlobalAggregator(BaseModule):
             if not isinstance(x_tpv, torch.Tensor):
                 x_tpv = x_tpv[0]
             tpv_list.append(x_tpv)
-        tpv_list[0] = F.interpolate(tpv_list[0], size=(128, 128), mode='bilinear').unsqueeze(-1)
-        tpv_list[1] = F.interpolate(tpv_list[1], size=(128, 16), mode='bilinear').unsqueeze(2)
-        tpv_list[2] = F.interpolate(tpv_list[2], size=(128, 16), mode='bilinear').unsqueeze(3)
-
+        tpv_list[0] = F.interpolate(tpv_list[0], size=(H, W), mode='bilinear').unsqueeze(-1)
+        tpv_list[1] = F.interpolate(tpv_list[1], size=(W, Z), mode='bilinear').unsqueeze(2)
+        tpv_list[2] = F.interpolate(tpv_list[2], size=(H, Z), mode='bilinear').unsqueeze(3)
 
         return tpv_list
     

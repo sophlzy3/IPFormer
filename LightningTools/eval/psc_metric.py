@@ -132,9 +132,12 @@ class PSCMetrics(Metric):
             sem_preds = preds["semantic_perd"] 
             panop_preds = preds["panoptic_seg"] 
             pred_segments_info = preds["segments_info"]
-            
-        sem_label = target["semantic_label"] 
-        inst_label = target["instance_label"] 
+        
+        # SSC-only / ALLO: use gt_occ and zeros when semantic_label/instance_label absent
+        sem_label = target.get("semantic_label", target.get("gt_occ"))
+        if sem_label is None:
+            return
+        inst_label = target.get("instance_label", torch.zeros_like(sem_label, dtype=torch.long)) 
         
 
         sem_preds = sem_preds.unsqueeze(0) if len(sem_preds.shape) == 3 else sem_preds

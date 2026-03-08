@@ -32,11 +32,13 @@ def parse_config():
     parser.add_argument('--log_every_n_steps', type=int, default=1000)
     parser.add_argument('--check_val_every_n_epoch', type=int, default=1)
     parser.add_argument('--pretrain', action='store_true')
-    parser.add_argument('--checkpoints_dir', default='./outputs/')
-    # Stage paths
-    parser.add_argument('--stage1_dir', default='./outputs/1st_stage/')
+    parser.add_argument('--stage1_dir', default='./outputs/1st_stage/',
+                        help='Where to find the stage-1 handoff checkpoint')
     parser.add_argument('--stage1_ckpt_name', default='ssc_onlyIPFormer.ckpt')
-    parser.add_argument('--stage2_dir', default='./outputs/2nd_stage/')
+    parser.add_argument('--output_dir', default='./outputs/2nd_stage/',
+                        help='Directory for stage-2 checkpoints and resume')
+    parser.add_argument('--precision', type=int, default=16,
+                        help='Use 16 for mixed precision to reduce GPU memory')
     args = parser.parse_args()
 
     cfg = Config.fromfile(args.config_path)
@@ -66,19 +68,33 @@ def setup_trainer(config, save_dir, monitor_metric, monitor_mode):
         save_top_k=5,
     )
 
-    trainer = pl.Trainer(
-        devices=[i for i in range(num_gpu)],
-        strategy=DDPStrategy(accelerator='gpu', find_unused_parameters=False),  # kept identical to original
+    trainer_kwargs = dict(
         max_steps=config.get("training_steps", None),
         max_epochs=config.get("max_epochs", 30),
         callbacks=[checkpoint_callback, LearningRateMonitor(logging_interval='step')],
         logger=tb_logger,
         profiler=profiler,
-        sync_batchnorm=True,
         num_sanity_val_steps=0,
         log_every_n_steps=config['log_every_n_steps'],
         check_val_every_n_epoch=config['check_val_every_n_epoch'],
+        precision=config.get('precision', 16),
     )
+
+    # Avoid DDP memory/process overhead on 1-GPU jobs.
+    if num_gpu <= 1:
+        trainer = pl.Trainer(
+            accelerator='gpu',
+            devices=1,
+            sync_batchnorm=False,
+            **trainer_kwargs,
+        )
+    else:
+        trainer = pl.Trainer(
+            devices=[i for i in range(num_gpu)],
+            strategy=DDPStrategy(accelerator='gpu', find_unused_parameters=False),
+            sync_batchnorm=True,
+            **trainer_kwargs,
+        )
     return trainer
 
 
@@ -87,28 +103,21 @@ if __name__ == '__main__':
     args, config = parse_config()
     pl.seed_everything(config.seed)
 
-    stage1_output_dir = config.get('stage1_dir', './outputs/1st_stage/')
     stage1_ckpt_name = config.get('stage1_ckpt_name', 'ssc_onlyIPFormer.ckpt')
-    stage1_ckpt_path = os.path.join(stage1_output_dir, stage1_ckpt_name)
-
-    stage2_output_dir = config.get('stage2_dir', './outputs/2nd_stage/')
+    stage1_ckpt_path = os.path.join(config['stage1_dir'], stage1_ckpt_name)
+    output_dir = config['output_dir']
 
     # Stage 2 flags
     config.model['ssc_only'] = False
     config.max_epochs = config.get('second_stage_epochs', 30)
 
+    misc.check_path(output_dir)
 
-    # Prepare output dir for Stage 2
-    config['checkpoints_dir'] = stage2_output_dir
-    misc.check_path(config['checkpoints_dir'])
-
-    # Initialize from Stage 1 handoff checkpoint if available; else fallback to last.ckpt
-    model = None
     print(f"Initializing Stage 2 model from Stage 1 checkpoint: {stage1_ckpt_path}")
     model = pl_model.load_from_checkpoint(stage1_ckpt_path, config=config)
 
     data_dm = DataModule(config)
-    trainer = setup_trainer(config, save_dir=config['checkpoints_dir'],
+    trainer = setup_trainer(config, save_dir=output_dir,
                             monitor_metric='val/pq_dagger', monitor_mode='max')
 
     trainer.fit(model=model, datamodule=data_dm)

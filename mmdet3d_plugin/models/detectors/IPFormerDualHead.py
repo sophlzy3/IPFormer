@@ -297,11 +297,12 @@ class IPFormerDualHead(BaseModule):
             voxel_feats_ssc = [voxel_feats_ssc[0]]
         if type(voxel_feats_ssc) is not list:
             voxel_feats_ssc = [voxel_feats_ssc]
+        gt_occ_label = data_dict.get("semantic_label", data_dict.get("gt_occ"))
         ssc_output = self.pts_bbox_head(
             voxel_feats=voxel_feats_ssc,
             img_metas=img_metas,
             img_feats=None,
-            gt_occ=data_dict["semantic_label"]
+            gt_occ=gt_occ_label
         )
         if self.instance_cross_attention == "deformable" or self.instance_cross_attention == "3Ddeformable":
             if self.panoptic_query_init ==  "query_from_context" or self.panoptic_query_init == "query_from_context_plus_random_init" or self.panoptic_query_init == "query_from_visible_and_invisible":
@@ -358,11 +359,12 @@ class IPFormerDualHead(BaseModule):
             voxel_feats_ssc = [voxel_feats_ssc[0]]
         if type(voxel_feats_ssc) is not list:
             voxel_feats_ssc = [voxel_feats_ssc]
+        gt_occ_label = data_dict.get("semantic_label", data_dict.get("gt_occ"))
         ssc_output = self.pts_bbox_head(
             voxel_feats=voxel_feats_ssc,
             img_metas=img_metas,
             img_feats=None,
-            gt_occ=data_dict["semantic_label"]
+            gt_occ=gt_occ_label
         )
         if self.instance_cross_attention == "deformable" or self.instance_cross_attention == "3Ddeformable":
             if self.panoptic_query_init ==  "query_from_context" or self.panoptic_query_init == "query_from_context_plus_random_init" or self.panoptic_query_init == "query_from_visible_and_invisible":
@@ -417,16 +419,15 @@ class IPFormerDualHead(BaseModule):
         bs = preds['ssc_logits'].shape[0]
         target['class_weights'] = self.class_weights.type_as(preds['ssc_logits'])
 
-
-        indices = self.matcher(
-            preds, target 
-        )
+        # Matcher only needed for panoptic/instance losses; skip when ssc_only (e.g. ALLO)
+        indices = self.matcher(preds, target) if not self.ssc_only else None
     
         losses = {}
         if self.ssc_only or self.dual_head:
+            target_voxels = target.get('semantic_label', target.get('gt_occ'))
             ssc_losses = self.pts_bbox_head.loss(
                 output_voxels=preds['ssc_logits'],
-                target_voxels=target['semantic_label'],
+                target_voxels=target_voxels,
             )
             losses['loss_ce_ssc']=ssc_losses['loss_voxel_ce'] * self.ssc_factor
             losses['loss_sem_scal']=ssc_losses['loss_voxel_sem_scal'] * self.ssc_factor

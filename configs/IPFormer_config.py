@@ -1,7 +1,8 @@
-data_root = './dataset/semantickitti'
-ann_file = './dataset/semantickitti/labels'
-stereo_depth_root =  './dataset/semantickitti/depth'
-preprocess_root = './dataset/pasco_preprocess/kitti'
+# Paths are container paths (mounted via apptainer --bind)
+data_root = '/ws/dataset'
+ann_file = '/ws/dataset/labels'
+stereo_depth_root = '/ws/dataset/depth'
+preprocess_root = '/ws/dataset'  # instance_labels_v2 is directly under this
 
 camera_used = ['left']
 # camera_used = ['left']
@@ -118,11 +119,11 @@ data = dict(
 
 train_dataloader_config = dict(
     batch_size=1,
-    num_workers=4)
+    num_workers=0)  # 0 avoids DDP + workers hang on shared FS; increase if first batch appears
 
 test_dataloader_config = dict(
     batch_size=1,
-    num_workers=4)
+    num_workers=0)
 
 # model
 numC_Trans = 128
@@ -456,7 +457,7 @@ lr_scheduler = dict(
 )
 
 load_from = './pretrain/pretrain_geodepth.pth'
-output_dir ='./outputs/IPFormer/'
-save_path = './outputs/IPFormer/'
+output_dir = '/ws/results/ipformer-semantickitti/'
+save_path = '/ws/results/ipformer-semantickitti/'
 check_val_every_n_epoch = 10
-log_folder = 'logs/IPFormer/'
+log_folder = '/ws/results/ipformer-semantickitti/logs/'

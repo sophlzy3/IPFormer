@@ -170,8 +170,9 @@ class SemanticKITTIDataset(Dataset):
         input_dict['gt_occ'] = self.get_ann_info(index, key='voxel_path')
         
         gt_data = self.get_ann_info(index)
-        if gt_data:
-            input_dict.update(gt_data) 
+        if gt_data is None:
+            return None  # Skip sample (missing or corrupted panoptic GT)
+        input_dict.update(gt_data)
 
         return input_dict
     
@@ -255,8 +256,12 @@ class SemanticKITTIDataset(Dataset):
             print(f"⚠️ Warning: Missing GT file {pkl_path}")
             return None
 
-        with open(pkl_path, "rb") as handle:
-            data = pickle.load(handle)
+        try:
+            with open(pkl_path, "rb") as handle:
+                data = pickle.load(handle)
+        except (pickle.UnpicklingError, EOFError) as e:
+            print(f"⚠️ Corrupted/truncated pickle, skipping: {pkl_path} ({e})")
+            return None
 
         semantic_label = torch.from_numpy(data["semantic_labels"]).type(torch.uint8)
         instance_label = torch.from_numpy(data["instance_labels"]).type(torch.uint8)

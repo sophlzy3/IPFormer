@@ -18,8 +18,11 @@
 #include "pytorch_cuda_helper.hpp"
 
 const int CUDA_NUM_THREADS = 1024;
+// Cap grid to avoid "invalid configuration argument" on GPUs with gridDim.x limit 65535 (e.g. 64^3 volumes)
+const int MAX_GRID_DIM = 65535;
 inline int GET_BLOCKS(const int N, const int num_threads) {
-  return (N + num_threads - 1) / num_threads;
+  int blocks = (N + num_threads - 1) / num_threads;
+  return (blocks > MAX_GRID_DIM) ? MAX_GRID_DIM : blocks;
 }
 template <typename scalar_t>
 __device__ void im2col_trilinear(
